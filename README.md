@@ -13,38 +13,40 @@ Detect · Investigate · Respond
 ![YARA](https://img.shields.io/badge/YARA-17_rules-172c46?style=flat-square)
 ![IOC](https://img.shields.io/badge/IOC-66_indicators-172c46?style=flat-square)
 
-[Coverage](#coverage) · [Usage](#usage) · [Mobile investigation](#mtd-integration) · [Validation](#validation)
+[Detection catalog](#detection-catalog) · [Usage](#usage) · [Mobile investigation](#mtd-integration) · [Validation](#validation)
 
 </div>
 
 A small defensive collection for SOC triage, Android firmware investigations and local mobile-threat telemetry correlation. Initial collection dated 2026-12-09. Experimental: no malware samples, credentials, private telemetry or operational data are included.
 
+## Detection catalog
+
+Start with the [YARA rule index](rules/README.md). Each file is named for the threat family or behavior it targets.
+
+| Platform | Threat category | Rules | Families / use case |
+|---|---|---:|---|
+| Windows | [Backdoors](rules/windows/backdoors/) | 1 | Lindnor |
+| Windows | [Ransomware](rules/windows/ransomware/) | 1 | Anubis |
+| Windows | [Infostealers](rules/windows/infostealers/) | 1 | Lunex |
+| Windows | [EDR killers](rules/windows/defense_evasion/edr_killers/) | 1 | Anubis-related tools |
+| Windows | [Antivirus tampering](rules/windows/defense_evasion/antivirus_tampering/) | 1 | Defender settings |
+| Windows | [BYOVD / driver abuse](rules/windows/defense_evasion/byovd/) | 3 | Reported vulnerable drivers and driver-control heuristic |
+| Android | [Spyware](rules/android/spyware/) | 2 | TZRat |
+| Android | [Backdoors](rules/android/backdoors/) | 6 | Keenadu, GreedyRat, BADBOX variant, Vo1d |
+| Android | [Botnets](rules/android/botnets/) | 1 | BADBOX 3.0 |
+
+11 fingerprint rules and 6 string-based hunting rules. The collection is not a comprehensive coverage claim. A vulnerable driver or a heuristic match alone does not establish compromise.
+
 ## Project layout
 
-| Path | Purpose |
-|---|---|
-| `rules/windows/` | Windows malware and EDR-tampering detection candidates |
-| `rules/android/` | Android malware and firmware artifact detection candidates |
-| `ioc/indicators.json` | Public indicators and source links |
-| `scripts/triage.py` | Local YARA scans, authorized ADB collection and MTD CSV matching |
-| `tests/` | Synthetic regression tests |
+- [rules/](rules/README.md): 14 thematic YARA files and their analyst index.
+- [ioc/indicators.json](ioc/indicators.json): 66 public indicators and source references.
+- [scripts/triage.py](scripts/triage.py): local file and APK scans, read-only authorized ADB collection, and MTD CSV correlation.
+- [tests/](tests/): synthetic regression tests.
 
-## Coverage
+## Coverage limits
 
-- Lindnor: 3 public sha256 fingerprint(s), malware.
-- Anubis: 1 public sha256 fingerprint(s), malware.
-- Anubis_EDR_tools: 5 public sha256 fingerprint(s), campaign_tool.
-- Anubis_vulnerable_drivers: 5 public sha256 fingerprint(s), dual_use.
-- Lunex: 3 public sha256 fingerprint(s), malware.
-- Lunex_BYOVD_driver: 1 public sha256 fingerprint(s), dual_use.
-- TZRat: 2 public sha1 fingerprint(s), malware.
-- Keenadu: 21 public md5 fingerprint(s), malware.
-- GreedyRat: 1 public md5 fingerprint(s), malware.
-- GreedyRat: 1 public sha256 fingerprint(s), malware.
-- BADBOX_variant: 1 public md5 fingerprint(s), malware.
-- Additional candidate string rules: TZRat, Keenadu, BADBOX 3.0, Vo1d, Defender tampering and driver-control utilities.
-
-Exact fingerprints cover known files only. MD5/SHA-1 are legacy IOC identifiers, not trusted integrity proofs. A vulnerable signed driver is not inherently malicious. Network infrastructure may be shared, retired or sinkholed; especially GreedyRat. No active connection to indicators is made. Do not equate matches with compromise.
+Exact fingerprints cover known files only. MD5/SHA-1 are legacy IOC identifiers, not trusted integrity proofs. Network infrastructure may be shared, retired or sinkholed; especially GreedyRat. No active connection to indicators is made. Do not equate matches with compromise.
 
 ## Usage
 

@@ -1,20 +1,5 @@
 import "hash"
 
-rule android_TZRat_sha1 : android ioc {
-    meta:
-        description = "Published TZRat file fingerprints; exact samples only"
-        reference = "https://www.eset.com/blog/en/research/silent-takeover-new-android-malware-secretly-streams-screens/"
-        date = "2026-12-09"
-        classification = "malware"
-        confidence = "high"
-        status = "experimental"
-    condition:
-        filesize > 0 and filesize <= 100MB and (
-            hash.sha1(0, filesize) == "782daa66b0b57cb4d475d0409c1cdb35735e3c03" or
-            hash.sha1(0, filesize) == "043c2eda6f91dcdac7e1cd3ce38232e80b416194"
-        )
-}
-
 rule android_Keenadu_md5 : android ioc {
     meta:
         description = "Published Keenadu file fingerprints; exact samples only"
@@ -49,44 +34,19 @@ rule android_Keenadu_md5 : android ioc {
         )
 }
 
-rule android_GreedyRat_md5 : android ioc {
+rule Android_Keenadu_loader_markers : android hunt {
     meta:
-        description = "Published GreedyRat file fingerprints; exact samples only"
-        reference = "https://blog.xlab.qianxin.com/greedyrat-turns-android-tv-boxes-into-a-money-printing-cloud-phone-farm-proxyjacking-empire/"
-        date = "2026-12-09"
-        classification = "malware"
-        confidence = "medium"
-        status = "experimental"
-    condition:
-        filesize > 0 and filesize <= 100MB and (
-            hash.md5(0, filesize) == "1db2b8ba7460b55ebea8920d2814b7bf"
-        )
-}
-
-rule android_GreedyRat_sha256 : android ioc {
-    meta:
-        description = "Published GreedyRat file fingerprints; exact samples only"
-        reference = "https://blog.xlab.qianxin.com/greedyrat-turns-android-tv-boxes-into-a-money-printing-cloud-phone-farm-proxyjacking-empire/"
-        date = "2026-12-09"
-        classification = "malware"
-        confidence = "high"
-        status = "experimental"
-    condition:
-        filesize > 0 and filesize <= 100MB and (
-            hash.sha256(0, filesize) == "9a33dac2952da554cbc5231152fe2408aff3b9176bfd1fad92414764602cc4db"
-        )
-}
-
-rule android_BADBOX_variant_md5 : android ioc {
-    meta:
-        description = "Published BADBOX_variant file fingerprints; exact samples only"
+        description = "Candidate Keenadu loader in extracted DEX"
         reference = "https://securelist.com/keenadu-android-backdoor/118913/"
         date = "2026-12-09"
-        classification = "malware"
         confidence = "medium"
         status = "experimental"
+        attack = "T1407"
+    strings:
+        $a = "com.hs.client.TEUtils" ascii
+        $b = "com.hs.helper.NativeMain" ascii
+        $c = "libhshelper.so" ascii
+        $d = "startMars" ascii
     condition:
-        filesize > 0 and filesize <= 100MB and (
-            hash.md5(0, filesize) == "3d185f30b00270e7e30fc4e29a68237f"
-        )
+        uint32(0) == 0x0a786564 and filesize < 50MB and 2 of them
 }
