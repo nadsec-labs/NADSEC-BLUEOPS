@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 80 80" role="img" aria-labelledby="title">
+  <title id="title">NadSec BlueOps blue shield</title>
+  <rect x="0" y="0" width="80" height="80" rx="14" fill="#0f172a"/>
+  <path d="M40 5 L69 17 V39 Q66 61 40 75 Q14 61 11 39 V17Z" fill="#172c46" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M25 51 V27 L55 51 V27" fill="none" stroke="#e0f2fe" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="40" cy="12" r="2" fill="#38bdf8"/>
+</svg>
