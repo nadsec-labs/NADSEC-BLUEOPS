@@ -84,6 +84,8 @@ Export authorized telemetry to CSV, keep it local and map exact columns using --
 
 ## Validation
 
+On 2026-12-10, the five synthetic tests passed on Linux with Python 3.12.16 and `yara-python` 4.5.4. The suite compiled all 17 rules across 14 files and exercised indicator matching, CSV correlation and APK member scanning. [Source revision tested](https://github.com/nadsec-labs/NADSEC-BLUEOPS/commit/fa3ac7f64c8ab4925d86716b8d5685c03d9a0dd5). No device or live malware sample was used.
+
 The [synthetic regression suite](tests/) covers DEX-like strings, benign negatives, domain boundaries, hash formatting, local CSV and ZIP member scanning. It does not measure real-world precision or device coverage.
 
 Before piloting a rule:
