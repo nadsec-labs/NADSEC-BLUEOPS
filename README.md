@@ -19,6 +19,12 @@ Detect · Investigate · Respond
 
 A small defensive collection for SOC triage, Android firmware investigations and local mobile-threat telemetry correlation. Initial collection dated 2026-12-09. Experimental: no malware samples, credentials, private telemetry or operational data are included.
 
+## What the repository provides
+
+- **[Detection catalog](rules/README.md):** 17 experimental YARA rules. Exact fingerprints identify published artifacts; hunting rules flag strings or behavior for analyst review.
+- **[Indicator database](ioc/indicators.json):** 66 indicators drawn from public reports. These are attributed references for triage, not original intelligence or evidence of current activity.
+- **[Triage code](scripts/triage.py) and [tests](tests/):** local scanning and correlation with synthetic regression fixtures. No production detection or false-positive rate is claimed.
+
 ## Detection catalog
 
 Start with the [YARA rule index](rules/README.md). Each file is named for the threat family or behavior it targets.
@@ -78,7 +84,16 @@ Export authorized telemetry to CSV, keep it local and map exact columns using --
 
 ## Validation
 
-Tests include synthetic DEX-like byte strings, benign negatives, domain boundaries, hash formatting, local CSV and ZIP member scanning. These fixtures are not malicious samples. Rule compilation, real-device testing and representative benign-corpus evaluation remain acceptance gates. Do not enable blocking until qualified. Hash-module support and YARA dialect compatibility must be verified for the target scanner.
+The [synthetic regression suite](tests/) covers DEX-like strings, benign negatives, domain boundaries, hash formatting, local CSV and ZIP member scanning. It does not measure real-world precision or device coverage.
+
+Before piloting a rule:
+
+1. Record the rule revision and YARA engine/version. Confirm compilation and required modules on the target scanner.
+2. Run an authorized, representative benign corpus, including signed drivers and admin scripts for Windows rules, and stock APKs or OEM artifacts for Android rules. Report corpus size, matched files per rule, and which hits an analyst confirmed as benign. Preserve unresolved hits separately.
+3. For APK and device checks, record device/OS, files accessible and collection errors. Do not report a clean result if collection was incomplete.
+4. Save the outcome by rule and keep unqualified candidates out of blocking policies.
+
+No representative benign-corpus result or production threshold is published here.
 
 ## References
 
