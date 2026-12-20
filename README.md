@@ -4,14 +4,20 @@
 
 # NADSEC BLUEOPS
 
-</div>
+**Defensive Security Engineering**
 
-**A match isn't a verdict.** Start with [two synthetic cases](docs/triage-example.md): a fictional export that matches a published fingerprint, and an inert file that triggers a YARA heuristic. Read what each result can support before deciding what to investigate next.
+Detect · Investigate · Respond
 
-BlueOps is a small defensive collection for SOC triage, Android firmware investigations and local mobile-threat telemetry correlation. It is experimental; it contains no malware samples, credentials, private telemetry or operational data.
+![License](https://img.shields.io/badge/license-Apache--2.0-38bdf8?style=flat-square)
+![Status](https://img.shields.io/badge/status-experimental-64748b?style=flat-square)
+![YARA](https://img.shields.io/badge/YARA-17_rules-172c46?style=flat-square)
+![IOC](https://img.shields.io/badge/IOC-66_indicators-172c46?style=flat-square)
 
 [Detection catalog](#detection-catalog) · [Usage](#usage) · [Mobile investigation](#mtd-integration) · [Validation](#validation)
 
+</div>
+
+A small defensive collection for SOC triage, Android firmware investigations and local mobile-threat telemetry correlation. Initial collection dated 2026-12-09. Experimental: no malware samples, credentials, private telemetry or operational data are included.
 
 ## What the repository provides
 
