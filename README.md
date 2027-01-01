@@ -19,6 +19,8 @@ Detect · Investigate · Respond
 
 A small defensive collection for SOC triage, Android firmware investigations and local mobile-threat telemetry correlation. Initial collection dated 2026-12-09. Experimental: no malware samples, credentials, private telemetry or operational data are included.
 
+**Case study · [XRed / Synaptics on removable storage](case-studies/xred-synaptics/) (FR)** — PE resources, infection timeline and detection limits.
+
 ## What the repository provides
 
 - **[Detection catalog](rules/README.md):** 17 experimental YARA rules. Exact fingerprints identify published artifacts; hunting rules flag strings or behavior for analyst review.
