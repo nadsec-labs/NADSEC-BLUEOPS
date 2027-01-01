@@ -1,68 +1,79 @@
-# XRed / Synaptics sur disque externe
+# XRed / Synaptics on an external drive
 
-**Analyse statique · Windows PE32 · Delphi**
+**Static analysis · Windows PE32 · Delphi**
 
-Deux groupes d’horodatages concentrent 1 351 puis 314 exécutables identifiés comme infectés, soit **1 665 sur 1 977 (84,2 %)**. Le relevé initial signale aussi deux copies autonomes et trois classeurs suspects. Ces chiffres proviennent du relevé de l’analyse initiale. Le disque et les binaires ne sont pas distribués.
+The drive inventory flagged **1,665 of 1,977 executables (84.2%)** as infected. It also identified two standalone worm copies and three suspicious Excel workbooks. These counts come from the original investigation. The drive and binaries are excluded from this repository.
 
-## Pourquoi examiner les ressources PE ?
+## What the executable resources reveal
 
-L’apparence de pilote Synaptics explique peu la présence du même code dans autant de logiciels différents. La ressource `EXERESX` fournit un indice plus discriminant. Dans les trois cas testés selon le rapport, elle contenait un exécutable extractible. L’extraction seule ne garantit ni son intégrité ni son innocuité.
+Why would unrelated applications on a drive resemble the same pointing device driver? The resource table offers a clue. In all three infected files tested during the original investigation, the analyst extracted an executable from `EXERESX`. This suggests that the worm preserved the host program inside the infected file. Extraction alone cannot establish that the recovered program is intact or safe.
 
-![Ressources RCDATA du corps XRed et des fichiers infectés](resources.png)
+| RCDATA resource | Size in bytes | Interpretation |
+|---|---:|---|
+| `EXERESX` | Variable | Embedded host executable in infected files |
+| `EXEVSNX` | 3 | Internal version string `106` |
+| `KBHKS` | 15,360 | Keyboard hook DLL |
+| `XLSM` | 18,387 | Macro-enabled workbook template |
 
-*Relevé annoté fourni avec l’analyse statique. Les tailles de KBHKS et XLSM sont en octets.*
+[Original annotated resource inventory in French](resources.png)
 
-## Échantillon
+## Sample identification
 
-| Champ | Valeur |
+| Field | Value |
 |---|---|
 | SHA256 | `dace069bb8db1c84c6daaacd967466d93834822303c8c2af4c8890452db2660c` |
 | SHA1 | `96d8d2159db2e5e568aace011abb58a1660e6edc` |
 | MD5 | `5ab1c9de42de59b29da7e1b29fb30183` |
 | Imphash | `332f7ce65ead0adfb3d35147033aabe9` |
-| Format | PE32 GUI, Delphi, non packé, 771 584 octets |
-| Horodatage PE | `0x2A425E19` (1992), valeur factice typique de Delphi |
-| Identité usurpée | « Synaptics Pointing Device Driver » 1.0.0.4 |
-| Version interne | 106 |
+| Format | PE32 GUI, Delphi, reportedly unpacked, 771,584 bytes |
+| PE timestamp | `0x2A425E19` (1992), unreliable for dating this incident |
+| Claimed product | Synaptics Pointing Device Driver 1.0.0.4 |
+| Internal version | 106 |
 
+## Two clusters of file timestamps
 
-## Chronologie du 25 mai 2026
-
-| Heure du relevé | EXE concernés |
+| 25 May 2026, as recorded | Executables |
 |---|---:|
-| 20 h 03 à 20 h 06 | 1 351 |
-| 22 h 41 à 22 h 43 | 314 |
+| 20:03–20:06 | 1,351 |
+| 22:41–22:43 | 314 |
 
-Le lendemain, trois fichiers portant le préfixe `._cache_` sont compatibles avec une extraction locale. Les horodatages seuls ne permettent pas d’identifier la machine source ou de confirmer l’exécution des programmes.
+Three files dated the following day carried the `._cache_` prefix. Their names are consistent with local extraction. Timestamps alone cannot identify the source computer or establish that the programs ran.
 
-## Du désassemblage aux pistes de détection
+## From disassembly to investigation
 
-| Indice statique | Interprétation et vérification défensive |
+The original analysis used annotated Capstone disassembly. Each lead below needs independent host or network evidence.
+
+| Static finding | What to check |
 |---|---|
-| `EXEVSNX`, `EXERESX` et préfixe `._cache_` | Le code distingue les versions et conserve le programme hôte. Rechercher la création d’un exécutable temporaire à côté du fichier suspect et vérifier la filiation des processus. |
-| `Synaptics.exe` et clé Run | Persistance possible sous une identité de pilote. Vérifier la signature, le chemin et la date de création de la valeur. |
-| Gestionnaire d’ajout de lecteur | Propagation possible sur support amovible. La configuration analysée indique que la création d’autorun est désactivée par défaut. |
-| Modèle XLSM et `~$cache1` | Examiner ensemble les classeurs, les fichiers cachés voisins et les changements de stratégie de sécurité Office. Un classeur signalé correspondait au modèle vierge. |
-| `KBHks.dll` et hooks clavier | Capacité de collecte de frappes. Rechercher le chargement de la DLL et le corréler au processus parent. |
-| `GetCMDAccess`, `GetScreenImage` et configuration SMTP | Capacités de commande distante, capture et envoi potentiel. Aucun transfert confirmé dans cette étude. |
+| Version markers and embedded executable | Look for a new `._cache_` executable beside the suspected host. Check parent and child process records. |
+| `Synaptics.exe` and a Run key | Check the signer, executable path and registry write time before attributing a driver-like name to malware. |
+| Drive arrival handler | Review other removable drives connected during the incident. The configuration disables creation of `autorun.inf` by default. |
+| XLSM template and `~$cache1` | Compare workbooks with the template and inspect adjacent hidden files and Office policy changes. One workbook reportedly matched the blank template. |
+| `KBHks.dll` and keyboard hooks | Correlate DLL loads with the loading process. The presence of hook code alone cannot establish keystroke collection. |
+| `GetCMDAccess`, `GetScreenImage` and SMTP settings | Check for shell activity, screen capture and outbound mail. The investigation did not confirm any transfer. |
 
-Les exécutables 64 bits examinés étaient signalés comme sains. La contrainte de chargement depuis un processus 32 bits reste une hypothèse. Ce constat ne permet pas de déclarer les autres fichiers sûrs.
+The original review found no infection in the 64-bit executables it examined. A limitation of the 32-bit loader is one possible explanation. Architecture alone cannot establish that a file is safe.
 
-## Détection et limites
+## ANY.RUN comparison · different sample
 
-- [Indicateurs sélectionnés](iocs.csv) avec niveaux de confiance du relevé initial. Les domaines sont neutralisés. Les comptes, liens de téléchargement et secrets sont exclus.
-- [YARA](xred_synaptics.yar) pour PE et DLL. Le rapport initial mentionne quatre PE et une DLL détectés, sans correspondance sur 298 autres fichiers. La version publique retire une alternative de détection sensible et peut manquer certaines variantes. Elle reste à tester. Les classeurs sont hors périmètre.
-- [Suricata](xred_synaptics.rules) pour DNS et HTTP. Règles expérimentales non testées sur moteur. Un User-Agent seul est peu spécifique.
+The [public ANY.RUN report](https://any.run/report/bdcad3bd0023fcab3e03c7ab767f67f0c5763bb6d5a8da1a03a3b1ada3643889/adadfda6-16ec-4b2b-b00c-596f5c82e950) covers a separate `Synaptics.exe` analyzed on Windows 10 Pro x64 on 14 June 2025. Its SHA-256 is `bdcad3bd0023fcab3e03c7ab767f67f0c5763bb6d5a8da1a03a3b1ada3643889`. The external-drive sample above starts with `dace069b`. No matching sandbox run was verified for that file.
 
-Ces fichiers sont propres à cette étude et restent séparés du catalogue principal.
+1. [Sample identity and verdict](https://any.run/report/bdcad3bd0023fcab3e03c7ab767f67f0c5763bb6d5a8da1a03a3b1ada3643889/adadfda6-16ec-4b2b-b00c-596f5c82e950#Analysis%20result) · Check the full hash before comparing the XRed label.
+2. [Behavior panel](https://any.run/report/bdcad3bd0023fcab3e03c7ab767f67f0c5763bb6d5a8da1a03a3b1ada3643889/adadfda6-16ec-4b2b-b00c-596f5c82e950#Behavior%20activities) · ANY.RUN associates a registry startup change with PID 3656 and lists `._cache_Synaptics.exe` under PID 7116. The prefix provides a useful comparison with the drive inventory. The report's YARA detection belongs to that sandbox run and does not validate the rules below.
 
-## Réponse à incident
+## Detection coverage
 
-Isoler le support et les postes suspects, préserver les traces et vérifier les autres lecteurs exposés. Privilégier des copies logicielles de confiance. Contrôler les politiques Office et renouveler depuis un poste sain les accès potentiellement exposés.
+- [Selected indicators](iocs.csv) retain the original confidence ratings. Domains are defanged. Accounts, download links and secrets are omitted.
+- [YARA](xred_synaptics.yar) covers PE files and DLLs. The original author reported matches on four PE files and one DLL, with no matches among 298 other files. The public version omits a sensitive alternative condition and may miss variants. It remains untested and does not cover workbooks.
+- [Suricata](xred_synaptics.rules) covers DNS and HTTP. These experimental rules have not been tested in an engine. A User-Agent match alone has low specificity.
 
-## Sources et portée
+These case-specific files are separate from the main detection catalog. The current availability of the infrastructure is unknown.
 
-L’étude repose sur le rapport initial et ses annotations de désassemblage Capstone. Aucune exécution en sandbox n’est attestée pour ce SHA-256. La disponibilité des infrastructures reste inconnue.
+## Incident response
 
-- [ANY.RUN — fiche de la famille XRed](https://any.run/malware-trends/xred/)
-- [eSentire — XRed Backdoor](https://www.esentire.com/blog/xred-backdoor-the-hidden-threat-in-trojanized-programs)
+Isolate the drive and suspected endpoints. Preserve evidence and review other exposed media. Prefer trusted copies of affected applications. Check Office policies and rotate potentially exposed credentials from a clean device.
+
+## Further reading
+
+- [ANY.RUN · XRed family overview](https://any.run/malware-trends/xred/)
+- [eSentire · XRed Backdoor](https://www.esentire.com/blog/xred-backdoor-the-hidden-threat-in-trojanized-programs)

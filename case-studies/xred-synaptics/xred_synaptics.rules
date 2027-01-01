@@ -1,4 +1,4 @@
-# XRed / Synaptics - Suricata. SID en plage locale, a adapter.
+# XRed / Synaptics - Suricata. Adjust local SIDs before use.
 alert dns $HOME_NET any -> any any (msg:"MALWARE XRed Synaptics C2 DNS (xred.mooo.com)"; dns.query; content:"xred.mooo.com"; nocase; bsize:13; classtype:trojan-activity; sid:9100001; rev:1;)
 alert dns $HOME_NET any -> any any (msg:"MALWARE XRed Synaptics payload DNS (xred.site50.net)"; dns.query; content:"xred.site50.net"; nocase; bsize:15; classtype:trojan-activity; sid:9100002; rev:1;)
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"MALWARE XRed Synaptics User-Agent"; flow:established,to_server; http.user_agent; content:"Synaptics.exe"; bsize:13; classtype:trojan-activity; sid:9100004; rev:1;)

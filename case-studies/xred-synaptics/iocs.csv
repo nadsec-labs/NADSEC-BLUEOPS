@@ -1,21 +1,21 @@
-type,valeur_neutralisee,contexte,confiance
-sha256,dace069bb8db1c84c6daaacd967466d93834822303c8c2af4c8890452db2660c,Corps du ver (~$cache1),haute
-sha1,96d8d2159db2e5e568aace011abb58a1660e6edc,Corps du ver,haute
-md5,5ab1c9de42de59b29da7e1b29fb30183,Corps du ver,haute
-imphash,332f7ce65ead0adfb3d35147033aabe9,Aussi vu sur d'autres familles : ne pas bloquer seul,moyenne
-sha256,b9eae90f8e942cc4586d31dc484f29079651ad64c49f90d99f86932630c66af2,DLL KBHks (keylogger),haute
-md5,c0ef4d6237d106bf51c8884d57953f92,DLL KBHks (keylogger),haute
-sha256,8e574b4ae6502230c0829e2319a6c146aebd51b7008bf5bbfb731424d7952c15,Modele XLSM piege,haute
-md5,e566fc53051035e1e6fd0ed1823de0f9,Modele XLSM piege,haute
-domain,xred.mooo[.]com,C2,haute
-port,1199/tcp,C2 : a correler avec le domaine,moyenne
-domain,xred.site50[.]net,Hebergement des charges,haute
-path,%ALLUSERSPROFILE%\Synaptics\Synaptics.exe,Persistance (chemin lu dans la macro),haute
-path,%WINDIR%\System32\Synaptics\Synaptics.exe,Chemin alternatif (macro),moyenne
-path,%TEMP%\~$cache1.exe,Lancement depuis la macro,haute
-filename,._cache_*.exe,Original extrait au lancement d'un EXE infecte,haute
-filename,~$cache1,Copie du ver a cote des XLSM (cache + systeme),haute
-filename,cachex.ini,Configuration,moyenne
-registry,Software\Microsoft\Windows\CurrentVersion\Run (valeur Synaptics Pointing Device Driver),Persistance,haute
-registry,HKCU\Software\Microsoft\Office\<version>\{Excel|Word}\Security\VBAWarnings = 1,Desactivation de la protection macro,haute
-string,XRed57 > ,Marqueur des rapports envoyes par mail,haute
+type,defanged_value,context,confidence
+sha256,dace069bb8db1c84c6daaacd967466d93834822303c8c2af4c8890452db2660c,Worm body (~$cache1),high
+sha1,96d8d2159db2e5e568aace011abb58a1660e6edc,Worm body,high
+md5,5ab1c9de42de59b29da7e1b29fb30183,Worm body,high
+imphash,332f7ce65ead0adfb3d35147033aabe9,Shared across families - do not block on this alone,medium
+sha256,b9eae90f8e942cc4586d31dc484f29079651ad64c49f90d99f86932630c66af2,KBHks keyboard hook DLL,high
+md5,c0ef4d6237d106bf51c8884d57953f92,KBHks keyboard hook DLL,high
+sha256,8e574b4ae6502230c0829e2319a6c146aebd51b7008bf5bbfb731424d7952c15,Malicious XLSM template,high
+md5,e566fc53051035e1e6fd0ed1823de0f9,Malicious XLSM template,high
+domain,xred.mooo[.]com,C2,high
+port,1199/tcp,Correlate with C2 domain,medium
+domain,xred.site50[.]net,Payload hosting,high
+path,%ALLUSERSPROFILE%\Synaptics\Synaptics.exe,Persistence path in macro,high
+path,%WINDIR%\System32\Synaptics\Synaptics.exe,Alternative path in macro,medium
+path,%TEMP%\~$cache1.exe,Macro launch path,high
+filename,._cache_*.exe,Host extracted at launch,high
+filename,~$cache1,Hidden system copy beside workbooks,high
+filename,cachex.ini,Configuration,medium
+registry,Software\Microsoft\Windows\CurrentVersion\Run (value Synaptics Pointing Device Driver),Persistence,high
+registry,HKCU\Software\Microsoft\Office\<version>\{Excel|Word}\Security\VBAWarnings = 1,Reduced macro protection,high
+string,XRed57 > ,Email report marker,high
